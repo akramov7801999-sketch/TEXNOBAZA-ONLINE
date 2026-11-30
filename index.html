@@ -1,102 +1,61 @@
-getItem("tb_products")||"null")||defaults;
-let cart=[];
-let active="Barchasi";
-let orders=JSON.parse(localStorage.getItem("tb_orders")||"[]");
-
-function save(){
-localStorage.setItem("tb_products",JSON.stringify(products));
-}
-function money(n){
-return Number(n).toLocaleString("uz-UZ")+" so‘m";
-}
-function render(){
-let cats=["Barchasi",...new Set(products.map(p=>p.cat))];
-document.getElementById("categories").innerHTML=cats.map(c=>
-
-<button class="${active===c?'active':''}" onclick="active='${c}';render()">${c}</button>
-).join("");
-let q=document.getElementById("search").value.toLowerCase();
-let list=products.map((p,i)=>({...p,index:i})).filter(p=>
-(active==="Barchasi"||p.cat===active)&&p.name.toLowerCase().includes(q)
-);
-document.getElementById("products").innerHTML=list.map(p=>`
-<div class="product">
-<img src="${p.image||'https://placehold.co/300x200?text=TEXNOBAZA'}">
-<h3>${p.name}</h3>
-<div class="price">${money(p.price)}</div>
-<button onclick="addCart(${p.index})">Savatchaga qo‘shish</button>
-</div>`).join("")||"Hozircha mahsulot yo‘q";
-document.getElementById("count").innerText=cart.reduce((s,p)=>s+p.qty,0);
-}
-function addCart(i){
-let found=cart.find(p=>p.index===i);
-if(found)found.qty++;
-else cart.push({...products[i],index:i,qty:1});
-document.getElementById("count").innerText=cart.reduce((s,p)=>s+p.qty,0);
-}
-function showCart(){
-let el=document.getElementById("cartPanel");
-el.style.display=el.style.display==="none"?"block":"none";
-document.getElementById("cartItems").innerHTML=cart.map((p,i)=>`
-<div class="cart-row">${p.name} × ${p.qty}
-<button onclick="cart.splice(${i},1);showCart();showCart()">✕</button>
-</div>`).join("")||"Savatcha bo‘sh";
-document.getElementById("total").innerText="Jami: "+money(cart.reduce((s,p)=>s+p.price*p.qty,0));
-}
-function order(){
-if(!cart.length)return alert("Savatcha bo‘sh!");
-let name=document.getElementById("customer").value.trim();
-let phone=document.getElementById("phone").value.trim();
-let address=document.getElementById("address").value.trim();
-if(!name||!phone||!address)return alert("Barcha ma’lumotlarni kiriting!");
-orders.push({name,phone,address,items:cart,total:cart.reduce((s,p)=>s+p.price*p.qty,0),date:new Date().toLocaleString()});
-localStorage.setItem("tb_orders",JSON.stringify(orders));
-cart=[];
-alert("Buyurtma saqlandi! Rahmat.");
-showCart();
-}
-function adminLogin(){
-if(prompt("Admin kodi:")!=="2580")return alert("Kod noto‘g‘ri!");
-document.getElementById("admin").style.display="block";
-adminRender();
-}
-function addProduct(){
-let name=document.getElementById("pname").value.trim();
 let price=Number(document.getElementById("pprice").value);
-let cat=document.getElementById("pcat").value;
-let file=document.getElementById("pimage").files[0];
-if(!name||price<=0)return alert("Nom va narxni kiriting!");
-function finish(image){
-products.push({name,price,cat,image});
-save();render();adminRender();
-document.getElementById("pname").value="";
-document.getElementById("pprice").value="";
-document.getElementById("pimage").value="";
+ let cat=document.getElementById("pcat").value;
+ let image=document.getElementById("pimage").value.trim();
+
+ if(!name||price<=0)return alert("Nom va narxni kiriting!");
+
+ products.push({name,price,cat,image});
+ save();
+ render();
+ adminRender();
+
+ document.getElementById("pname").value="";
+ document.getElementById("pprice").value="";
+ document.getElementById("pimage").value="";
+
+ alert("Mahsulot qo‘shildi!");
 }
-if(file){
-let reader=new FileReader();
-reader.onload=()=>finish(reader.result);
-reader.readAsDataURL(file);
-}else finish("");
-}
+
 function adminRender(){
-document.getElementById("adminList").innerHTML=products.map((p,i)=>`
-<div class="admin-item"><b>${p.name}</b><br>${money(p.price)}
-<br><button onclick="editProduct(${i})">Narxni o‘zgartirish</button>
-<button onclick="deleteProduct(${i})" style="background:#d33">O‘chirish</button></div>`).join("");
-document.getElementById("orders").innerHTML=orders.map(o=>`
-<div class="admin-item">${o.name} | ${o.phone}<br>${o.address}<br>${money(o.total)}</div>`).join("")||"Buyurtmalar yo‘q";
+ document.getElementById("adminList").innerHTML=products.map((p,i)=>
+ `<div class="admin-item">
+ <b>${safe(p.name)}</b><br>${money(p.price)}
+ <br><br>
+ <button class="small-btn" onclick="editProduct(${i})">Narxni o‘zgartirish</button>
+ <button class="danger" onclick="deleteProduct(${i})">O‘chirish</button>
+ </div>`
+ ).join("")||"Mahsulot yo‘q";
+
+ document.getElementById("orders").innerHTML=orders.map(o=>
+ `<div class="admin-item">
+ <b>${safe(o.name)}</b> | ${safe(o.phone)}
+ <br>${safe(o.address)}
+ <br>${safe(o.date)}
+ <br>${money(o.total)}
+ </div>`
+ ).join("")||"Buyurtmalar yo‘q";
 }
+
 function editProduct(i){
-let n=prompt("Yangi narx:",products[i].price);
-if(n!==null&&Number(n)>0){products[i].price=Number(n);save();render();adminRender();}
+ let n=prompt("Yangi narx:",products[i].price);
+ if(n!==null&&Number(n)>0){
+  products[i].price=Number(n);
+  save();
+  render();
+  adminRender();
+ }
 }
+
 function deleteProduct(i){
-if(confirm("Mahsulotni o‘chirasizmi?")){
-products.splice(i,1);save();render();adminRender();
+ if(confirm("Mahsulotni o‘chirasizmi?")){
+  products.splice(i,1);
+  save();
+  render();
+  adminRender();
+ }
 }
-}
+
 render();
 </script>
 </body>
-</html>
+ </html>
