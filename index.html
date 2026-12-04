@@ -1,249 +1,488 @@
-let list=products.filter(p=>p.name.toLowerCase().includes(q));
 
-document.getElementById(“products”).innerHTML=list.map(p=>`
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0756c9">
+<title>TEXNOBAZA ONLINE</title>
 
-<div class=“product”>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f7ff;
+ color:#17243b;
+}
+header{
+ background:linear-gradient(120deg,#0645a8,#0878ed);
+ color:white;
+ padding:22px 15px;
+ text-align:center;
+}
+header h1{margin:0;font-size:27px;letter-spacing:1px}
+header p{margin:7px 0 0;font-size:13px}
+nav{
+ display:flex;justify-content:center;gap:10px;
+ padding:12px;background:white;
+ position:sticky;top:0;z-index:5;
+ box-shadow:0 2px 8px #0001;
+}
+button{
+ border:0;border-radius:8px;padding:11px 14px;
+ background:#075dcc;color:white;
+ font-weight:bold;cursor:pointer;
+}
+button:active{opacity:.8}
+.secondary{background:#e6efff;color:#0756c9}
+.danger{background:#e53935}
+.container{max-width:1100px;margin:auto;padding:16px}
+h2{color:#0756c9}
+.search{
+ width:100%;padding:14px;border:1px solid #d5e1f5;
+ border-radius:10px;font-size:16px;margin-bottom:12px;
+}
+.categories{
+ display:flex;gap:8px;overflow-x:auto;
+ padding:5px 0 14px;
+}
+.categories button{white-space:nowrap}
+.categories .active{background:#172f58}
+.products{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+ gap:13px;
+}
+.product{
+ background:white;border-radius:12px;padding:10px;
+ box-shadow:0 2px 10px #16345a12;
+}
+.product img{
+ width:100%;height:145px;object-fit:contain;
+ background:#f6f8fc;border-radius:8px;
+}
+.noimage{
+ height:145px;display:flex;align-items:center;
+ justify-content:center;background:#f1f5fb;
+ font-size:48px;border-radius:8px;
+}
+.product h3{font-size:15px;min-height:36px}
+.price{font-weight:bold;color:#075dcc;margin:10px 0}
+.product button{width:100%}
+.panel,.cartbox{
+ background:white;padding:16px;border-radius:12px;
+ margin-top:18px;box-shadow:0 2px 10px #16345a12;
+}
+input,select,textarea{
+ width:100%;padding:12px;margin:6px 0 12px;
+ border:1px solid #cbd8ec;border-radius:8px;
+ font-size:15px;background:white;
+}
+label{font-size:14px;font-weight:bold}
+.item{
+ border-bottom:1px solid #e5eaf2;padding:12px 0;
+ line-height:1.8;
+}
+.item button{padding:7px 11px;margin:2px}
+.total{font-size:19px;font-weight:bold;color:#075dcc}
+.hidden{display:none!important}
+footer{
+ text-align:center;padding:25px;color:#718096;
+ font-size:13px;
+}
+.admin-title{display:flex;justify-content:space-between;align-items:center}
+.small{font-size:12px;color:#75839a}
+</style>
+</head>
 
-${p.photo?`<img src=“${p.photo}” alt=“”>`:`<div class=“noimage”>📦</div>`}
+<body>
 
-<h3>${p.name}</h3>
+<header>
+<h1>TEXNOBAZA</h1>
+<p>ONLINE DO‘KON | MAISHIY TEXNIKALAR</p>
+</header>
 
-<div class=“price”>${money(p.price)}</div>
+<nav>
+<button onclick="showShop()">Bosh sahifa</button>
+<button onclick="showCart()">🛒 Savatcha <span id="cartcount">0</span></button>
+<button class="secondary" onclick="showLogin()">Admin</button>
+</nav>
 
-<button onclick=“addCart(${p.id})”>Savatga qo‘shish</button>
+<main class="container">
 
+<section id="shop">
+<h2>Mahsulotlar katalogi</h2>
+
+<input class="search" id="search"
+placeholder="Mahsulot qidirish..."
+oninput="renderProducts()">
+
+<div class="categories" id="categories"></div>
+
+<div class="products" id="products"></div>
+</section>
+
+<section id="cartsection" class="hidden">
+<h2>🛒 Savatcha</h2>
+<div class="cartbox">
+<div id="cart"></div>
+<p class="total" id="total">Jami: 0 so‘m</p>
 </div>
 
-`).join(“”)||”Mahsulot topilmadi”;
+<div class="panel">
+<h3>Buyurtma berish</h3>
+<label>Ismingiz</label>
+<input id="customer" placeholder="Ismingizni kiriting">
 
+<label>Telefon raqamingiz</label>
+<input id="phone" type="tel" placeholder="+998">
+
+<label>Manzilingiz</label>
+<textarea id="address" placeholder="Yetkazib berish manzili"></textarea>
+
+<button onclick="order()" style="width:100%">
+BUYURTMA BERISH
+</button>
+</div>
+</section>
+
+<section id="login" class="panel hidden">
+<h2>Admin panelga kirish</h2>
+<label>Admin paroli</label>
+<input id="password" type="password" placeholder="Parol">
+<button onclick="login()">Kirish</button>
+<button class="secondary" onclick="showShop()">Orqaga</button>
+<p class="small">Boshlang‘ich sinov paroli: 2580</p>
+</section>
+
+<section id="admin" class="hidden">
+
+<div class="admin-title">
+<h2>Admin panel</h2>
+<button class="danger" onclick="logout()">Chiqish</button>
+</div>
+
+<div class="panel">
+<h3>➕ Yangi mahsulot qo‘shish</h3>
+
+<label>Mahsulot nomi</label>
+<input id="name" placeholder="Masalan: Premier 211 inox">
+
+<label>Narxi (so‘m)</label>
+<input id="price" type="number" min="1" placeholder="2200000">
+
+<label>Kategoriya</label>
+<select id="category"></select>
+
+<label>Mahsulot rasmi</label>
+<input id="photo" type="file" accept="image/*">
+<p class="small">Rasm telefoningizdan tanlanadi. 1.5 MB dan kichik rasm tavsiya etiladi.</p>
+
+<button onclick="add()">Mahsulotni saqlash</button>
+</div>
+
+<div class="panel">
+<h3>📦 Mahsulotlarni boshqarish</h3>
+<div id="adminlist"></div>
+</div>
+
+<div class="panel">
+<h3>📋 Kelgan buyurtmalar</h3>
+<div id="orders"></div>
+</div>
+
+</section>
+
+</main>
+
+<footer>
+TEXNOBAZA ONLINE © 2026
+<br>Maishiy texnika — qulay xarid!
+</footer>
+
+<script>
+const categories = [
+"Muzlatkichlar",
+"Konditsionerlar",
+"Avtomat kir yuvish mashinalari",
+"Pol avtomat kir yuvish mashinalari",
+"Gaz plitalar",
+"Televizorlar",
+"Pilesoslar",
+"Mikrovolnovkalar",
+"Mini duxovkalar",
+"Kitchen vityajkalar",
+"O‘rnatma gaz panellar",
+"Kullerlar",
+"Muzlatkich va vitrinalar"
+];
+
+let products = JSON.parse(localStorage.getItem("tb_products") || "[]");
+let cart = [];
+let orders = JSON.parse(localStorage.getItem("tb_orders") || "[]");
+let selectedCategory = "Barchasi";
+
+function save(){
+ localStorage.setItem("tb_products",JSON.stringify(products));
+ localStorage.setItem("tb_orders",JSON.stringify(orders));
+}
+
+function money(n){
+ return Number(n).toLocaleString("uz-UZ")+" so‘m";
+}
+
+function safe(s){
+ return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+function showOnly(id){
+ ["shop","cartsection","login","admin"].forEach(x=>{
+  document.getElementById(x).classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+
+function showShop(){
+ showOnly("shop");
+ renderProducts();
+}
+
+function showCart(){
+ showOnly("cartsection");
+ renderCart();
+}
+
+function showLogin(){
+ showOnly("login");
+}
+
+function renderCategories(){
+ document.getElementById("categories").innerHTML=
+ ["Barchasi",...categories].map(c=>
+ `<button class="${selectedCategory===c?"active":"secondary"}"
+ onclick="chooseCategory('${safe(c)}')">${safe(c)}</button>`
+ ).join("");
+
+ document.getElementById("category").innerHTML=
+ categories.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join("");
+}
+
+function chooseCategory(c){
+ selectedCategory=c;
+ renderCategories();
+ renderProducts();
+}
+
+function renderProducts(){
+ let q=document.getElementById("search").value.toLowerCase();
+
+ let list=products.filter(p=>
+  p.name.toLowerCase().includes(q) &&
+  (selectedCategory==="Barchasi" || p.category===selectedCategory)
+ );
+
+ document.getElementById("products").innerHTML=list.map(p=>`
+ <div class="product">
+ ${p.photo
+ ? `<img src="${p.photo}" alt="${safe(p.name)}">`
+ : `<div class="noimage">📦</div>`}
+ <h3>${safe(p.name)}</h3>
+ <div class="small">${safe(p.category)}</div>
+ <div class="price">${money(p.price)}</div>
+ <button onclick="addCart(${p.id})">Savatga qo‘shish</button>
+ </div>
+ `).join("") || "<p>Mahsulot topilmadi</p>";
 }
 
 function addCart(id){
+ let p=products.find(x=>x.id===id);
+ if(!p)return;
 
-let p=products.find(x=>x.id===id);
+ let old=cart.find(x=>x.id===id);
+ if(old)old.qty++;
+ else cart.push({...p,qty:1});
 
-if(!p)return;
-
-let old=cart.find(x=>x.id===id);
-
-if(old)old.qty++;
-
-else cart.push({...p,qty:1});
-
-renderCart();
-
+ renderCart();
+ document.getElementById("cartcount").textContent=
+ cart.reduce((s,p)=>s+p.qty,0);
 }
 
 function renderCart(){
+ document.getElementById("cart").innerHTML=cart.map(p=>`
+ <div class="item">
+ <b>${safe(p.name)}</b><br>
+ ${money(p.price)} × ${p.qty}
+ <br>
+ <button onclick="qty(${p.id},1)">+</button>
+ <button class="secondary" onclick="qty(${p.id},-1)">−</button>
+ <button class="danger" onclick="removeCart(${p.id})">O‘chirish</button>
+ </div>
+ `).join("") || "Savatcha bo‘sh";
 
-document.getElementById(“cart”).innerHTML=cart.map(p=>`
+ document.getElementById("total").textContent=
+ "Jami: "+money(cart.reduce((s,p)=>s+p.price*p.qty,0));
 
-<div class=“item”>
-
-${p.name} — ${p.qty} dona
-
-<button onclick=“qty(${p.id},1)”>+</button>
-
-<button onclick=“qty(${p.id},-1)”>−</button>
-
-</div>
-
-`).join(“”)||”Savat bo‘sh”;
-
-document.getElementById(“total”).textContent=“Jami: “+money(cart.reduce((s,p)=>s+p.price*p.qty,0));
-
+ document.getElementById("cartcount").textContent=
+ cart.reduce((s,p)=>s+p.qty,0);
 }
 
 function qty(id,n){
+ let p=cart.find(x=>x.id===id);
+ if(!p)return;
+ p.qty+=n;
+ if(p.qty<=0)cart=cart.filter(x=>x.id!==id);
+ renderCart();
+}
 
-let p=cart.find(x=>x.id===id);
-
-if(!p)return;
-
-p.qty+=n;
-
-if(p.qty<=0)cart=cart.filter(x=>x.id!==id);
-
-renderCart();
-
+function removeCart(id){
+ cart=cart.filter(x=>x.id!==id);
+ renderCart();
 }
 
 function order(){
+ let name=document.getElementById("customer").value.trim();
+ let phone=document.getElementById("phone").value.trim();
+ let address=document.getElementById("address").value.trim();
 
-let name=document.getElementById(“customer”).value.trim();
+ if(!cart.length)return alert("Savatcha bo‘sh!");
+ if(!name||!phone||!address)
+  return alert("Ma’lumotlarni to‘liq kiriting!");
 
-let phone=document.getElementById(“phone”).value.trim();
+ orders.push({
+  id:Date.now(),
+  name:name,
+  phone:phone,
+  address:address,
+  items:cart.map(p=>p.name+" x "+p.qty).join(", "),
+  total:cart.reduce((s,p)=>s+p.price*p.qty,0),
+  date:new Date().toLocaleString()
+ });
 
-let address=document.getElementById(“address”).value.trim();
+ save();
+ cart=[];
+ renderCart();
 
-if(!cart.length)return alert(“Savat bo‘sh!”);
+ document.getElementById("customer").value="";
+ document.getElementById("phone").value="";
+ document.getElementById("address").value="";
 
-if(!name||!phone||!address)return alert(“Ma’lumotlarni to‘liq kiriting!”);
-
-orders.push({
-
-name:name,
-
-phone:phone,
-
-address:address,
-
-items:cart.map(p=>p.name+” x “+p.qty).join(“, “),
-
-total:cart.reduce((s,p)=>s+p.price*p.qty,0),
-
-date:new Date().toLocaleString()
-
-});
-
-save();
-
-cart=[];
-
-renderCart();
-
-adminRender();
-
-alert(“Buyurtma ushbu qurilmada saqlandi!”);
-
+ alert("Buyurtma saqlandi!");
+ showShop();
 }
 
 function login(){
-
-if(document.getElementById(“password”).value===“2580”){
-
-document.getElementById(“login”).classList.add(“hidden”);
-
-document.getElementById(“admin”).classList.remove(“hidden”);
-
-adminRender();
-
-}else alert(“Parol noto‘g‘ri!”);
-
+ if(document.getElementById("password").value==="2580"){
+  showOnly("admin");
+  adminRender();
+ }else{
+  alert("Parol noto‘g‘ri!");
+ }
 }
 
 function logout(){
-
-document.getElementById(“admin”).classList.add(“hidden”);
-
-document.getElementById(“login”).classList.remove(“hidden”);
-
-document.getElementById(“password”).value=“”;
-
+ document.getElementById("password").value="";
+ showShop();
 }
 
 function add(){
+ let name=document.getElementById("name").value.trim();
+ let price=Number(document.getElementById("price").value);
+ let category=document.getElementById("category").value;
+ let file=document.getElementById("photo").files[0];
 
-let name=document.getElementById(“name”).value.trim();
+ if(!name||!Number.isFinite(price)||price<=0)
+  return alert("Mahsulot nomi va narxini to‘g‘ri kiriting!");
 
-let price=Number(document.getElementById(“price”).value);
+ if(file && file.size>1.5*1024*1024)
+  return alert("Rasm hajmi 1.5 MB dan kichik bo‘lsin!");
 
-let category=document.getElementById(“category”).value;
+ function finish(photo){
+  products.push({
+   id:Date.now(),
+   name:name,
+   price:price,
+   category:category,
+   photo:photo
+  });
 
-let photo=document.getElementById(“photo”).value.trim();
+  save();
+  renderProducts();
+  adminRender();
 
-if(!name||price<=0)return alert(“Nom va narxni kiriting!”);
+  document.getElementById("name").value="";
+  document.getElementById("price").value="";
+  document.getElementById("photo").value="";
 
-products.push({id:Date.now(),name,price,category,photo});
+  alert("Mahsulot qo‘shildi!");
+ }
 
-save();
-
-render();
-
-adminRender();
-
-document.getElementById(“name”).value=“”;
-
-document.getElementById(“price”).value=“”;
-
-document.getElementById(“photo”).value=“”;
-
-alert(“Mahsulot qo‘shildi!”);
-
+ if(file){
+  let reader=new FileReader();
+  reader.onload=function(){
+   finish(reader.result);
+  };
+  reader.onerror=function(){
+   alert("Rasmni o‘qishda xato yuz berdi!");
+  };
+  reader.readAsDataURL(file);
+ }else{
+  finish("");
+ }
 }
 
 function adminRender(){
+ document.getElementById("adminlist").innerHTML=products.map(p=>`
+ <div class="item">
+ <b>${safe(p.name)}</b><br>
+ ${money(p.price)}<br>
+ ${safe(p.category)}<br>
+ <button onclick="edit(${p.id})">Narxni o‘zgartirish</button>
+ <button class="danger" onclick="del(${p.id})">O‘chirish</button>
+ </div>
+ `).join("") || "Mahsulot yo‘q";
 
-document.getElementById(“adminlist”).innerHTML=products.map(p=>`
-
-<div class=“item”>
-
-<b>${p.name}</b><br>
-
-${money(p.price)}<br>
-
-<button onclick=“edit(${p.id})”>Narxni o‘zgartirish</button>
-
-<button class=“danger” onclick=“del(${p.id})”>O‘chirish</button>
-
-</div>
-
-`).join(“”)||”Mahsulot yo‘q”;
-
-document.getElementById(“orders”).innerHTML=orders.map(o=>`
-
-<div class=“item”>
-
-<b>${o.name}</b> — ${o.phone}<br>
-
-${o.address}<br>
-
-${o.items}<br>
-
-${money(o.total)}<br>
-
-${o.date}
-
-</div>
-
-`).join(“”)||”Buyurtmalar yo‘q”;
-
+ document.getElementById("orders").innerHTML=orders.map(o=>`
+ <div class="item">
+ <b>${safe(o.name)}</b><br>
+ Telefon: ${safe(o.phone)}<br>
+ Manzil: ${safe(o.address)}<br>
+ Mahsulotlar: ${safe(o.items)}<br>
+ Jami: ${money(o.total)}<br>
+ Sana: ${safe(o.date)}
+ </div>
+ `).join("") || "Buyurtmalar yo‘q";
 }
 
 function edit(id){
+ let p=products.find(x=>x.id===id);
+ if(!p)return;
 
-let p=products.find(x=>x.id===id);
-
-if(!p)return;
-
-let n=prompt(“Yangi narx:”,p.price);
-
-if(n!==null&&Number(n)>0){
-
-p.price=Number(n);
-
-save();
-
-render();
-
-adminRender();
-
-}
-
+ let n=prompt("Yangi narx:",p.price);
+ if(n!==null && n.trim()!=="" && Number.isFinite(Number(n)) && Number(n)>0){
+  p.price=Number(n);
+  save();
+  renderProducts();
+  adminRender();
+ }
 }
 
 function del(id){
-
-if(confirm(“Mahsulotni o‘chirasizmi?”)){
-
-products=products.filter(p=>p.id!==id);
-
-save();
-
-render();
-
-adminRender();
-
+ if(confirm("Mahsulotni o‘chirasizmi?")){
+  products=products.filter(p=>p.id!==id);
+  save();
+  renderProducts();
+  adminRender();
+ }
 }
 
-}
-
-render();
-
+renderCategories();
+renderProducts();
 renderCart();
-
 </script>
 
 </body>
-
 </html>
