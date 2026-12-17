@@ -31,7 +31,7 @@ footer{text-align:center;padding:25px;color:#718096;font-size:13px}.admin-title{
 .description{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}.zoom-image{display:none;position:fixed;inset:0;z-index:200;background:#000;align-items:center;justify-content:center;overflow:hidden}
 .zoom-image img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pan-x pan-y pinch-zoom}.zoom-close{position:absolute;top:18px;right:18px;z-index:2;background:#e53935}
 .status{padding:10px;background:#eaf2ff;border-radius:8px;margin:10px 0;font-size:13px}.admin-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:14px 0}.admin-menu button{min-height:48px}
-.cartrow{display:flex;gap:10px;align-items:center}.cartrow img{width:65px;height:65px;object-fit:contain;background:#f2f5fa;border-radius:8px}
+.cartrow{display:flex;gap:10px;align-items:center}.admin-menu button span{display:inline-block;background:#fff;color:#0756c9;border-radius:20px;padding:2px 7px;margin-left:3px}.item h3{margin:2px 0 8px;color:#0756c9}.cartrow img{width:65px;height:65px;object-fit:contain;background:#f2f5fa;border-radius:8px}
 @media(max-width:380px){nav{gap:5px}nav button{padding:10px 9px;font-size:12px}}
 </style>
 </head>
@@ -49,13 +49,14 @@ footer{text-align:center;padding:25px;color:#718096;font-size:13px}.admin-title{
 <section id="login" class="panel hidden"><h2>Admin panelga kirish</h2><label>Admin email</label><input id="adminEmail" type="email" value="akramov7801999@gmail.com"><label>Admin paroli</label><input id="password" type="password" placeholder="Firebase parolingiz"><button id="loginButton" onclick="login()">Kirish</button><button class="secondary" onclick="showShop()">Orqaga</button><div id="loginError" class="small" style="margin-top:12px;overflow-wrap:anywhere"></div></section>
 <section id="register" class="panel hidden"><h2>Mijoz ro‘yxatdan o‘tishi</h2><p>Buyurtma berishdan oldin ismingiz, telefoningiz va manzilingizni kiriting.</p><label>Ismingiz</label><input id="regName"><label>Telefon raqamingiz</label><input id="regPhone" type="tel" placeholder="+998"><label>Manzilingiz</label><textarea id="regAddress"></textarea><button onclick="saveProfile()">Saqlash</button><button class="secondary" onclick="showShop()">Keyinroq</button></section>
 <section id="admin" class="hidden"><div class="admin-title"><h2>Admin panel</h2><button class="danger" onclick="logout()">Chiqish</button></div><div class="status" id="adminStatus"></div>
-<div class="admin-menu"><button onclick="adminSection('addpanel')">➕ Yangi mahsulot qo‘shish</button><button onclick="adminSection('addedpanel')">📦 Qo‘shilgan mahsulotlar</button><button onclick="adminSection('editpanel')">✏️ Mahsulotlarni tahrirlash</button><button onclick="adminSection('orderspanel')">📋 Kelgan buyurtmalar</button><button onclick="adminSection('catpanel')">🗂 Kategoriyalar qo‘shish</button><button onclick="adminSection('customerspanel')">👥 Mijozlar</button></div>
+<div class="admin-menu"><button onclick="adminSection('addpanel')">➕ Yangi mahsulot qo‘shish</button><button onclick="adminSection('addedpanel')">📦 Qo‘shilgan mahsulotlar</button><button onclick="adminSection('editpanel')">✏️ Mahsulotlarni tahrirlash</button><button onclick="adminSection('orderspanel')">📋 Kelgan buyurtmalar</button><button onclick="adminSection('catpanel')">🗂 Kategoriyalar qo‘shish</button><button onclick="adminSection('customerspanel')">👥 Mijozlar (<span id="customerCount">0</span>)</button><button onclick="adminSection('activepanel');startAnalyticsListeners()">📊 Active ilova</button></div>
 <div class="panel adminpart" id="addpanel"><h3>➕ Yangi mahsulot qo‘shish</h3><div id="productForm"></div><button id="addButton" onclick="add()">Mahsulotni saqlash</button><button class="secondary" onclick="resetProductForm()">Tozalash</button></div>
 <div class="panel adminpart hidden" id="addedpanel"><h3>📦 Qo‘shilgan mahsulotlar</h3><div id="adminlist"></div></div>
 <div class="panel adminpart hidden" id="editpanel"><h3>✏️ Mahsulotlarni tahrirlash</h3><input class="search" id="adminSearch" placeholder="Model nomi bo‘yicha qidirish..." oninput="adminRender()"><div id="editlist"></div></div>
 <div class="panel adminpart hidden" id="orderspanel"><h3>📋 Kelgan buyurtmalar</h3><div id="orders"></div></div>
 <div class="panel adminpart hidden" id="catpanel"><h3>🗂 Kategoriyalar qo‘shish</h3><input id="newCategory" placeholder="Yangi kategoriya nomi"><button onclick="addCategory()">Kategoriya qo‘shish</button><div id="catlist"></div><p class="small">Yangi kategoriya hozircha shu brauzer sessiyasida saqlanadi.</p></div>
 <div class="panel adminpart hidden" id="customerspanel"><h3>👥 Mijozlar</h3><p id="stats"></p><div id="customers"></div></div>
+<div class="panel adminpart hidden" id="activepanel"><h3>📊 Active ilova</h3><p class="small">Statistika yangi kod joylangandan keyin yig‘ila boshlaydi. Bir kirish — bitta brauzer sessiyasi. Noyob tashrifchi Firebase foydalanuvchi IDsi bo‘yicha sanaladi; boshqa qurilma yoki brauzer alohida tashrifchi bo‘lishi mumkin.</p><div id="analyticsStats">Statistika yuklanmoqda...</div><h3>Oxirgi 30 kunda ko‘rilgan mahsulotlar</h3><div id="productViewStats"></div></div>
 </section></main><footer>TEXNOBAZA ONLINE © 2026<br>Maishiy texnika — qulay xarid!</footer>
 <div id="productModal" class="modal" onclick="if(event.target===this)closeProduct()"><div class="modal-content"><button class="danger" onclick="closeProduct()">Yopish ✕</button><div id="productDetails"></div></div></div>
 <div id="zoomModal" class="zoom-image" onclick="closeZoom()"><button class="zoom-close" onclick="closeZoom()">✕ Yopish</button><img id="zoomPhoto" src="" alt="Mahsulot rasmi" onclick="event.stopPropagation()"></div>
@@ -66,7 +67,7 @@ import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,signInAnon
 const firebaseConfig={apiKey:"AIzaSyBjYSa1zZt5KAutUdigOo7yOioqRVVw1rg",authDomain:"texnobaza-online.firebaseapp.com",projectId:"texnobaza-online",storageBucket:"texnobaza-online.firebasestorage.app",messagingSenderId:"38884983411",appId:"1:38884983411:web:23ccfe0e53639145e7e006",measurementId:"G-7DCC7QHNB7"};
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 let categories=["Muzlatkichlar","Konditsionerlar","Avtomat kir yuvish mashinalari","Pol avtomat kir yuvish mashinalari","Gaz plitalar","Televizorlar","Pilesoslar","Mikrovolnovkalar","Mini duxovkalar","Kitchen vityajkalar","O‘rnatma gaz panellar","Kullerlar","Muzlatkich va vitrinalar"];
-let products=[],cart=[],selectedCategory="Barchasi",currentUser=null,isAdmin=false,profile=null,stopProducts=null,stopOrders=null;
+let products=[],cart=[],selectedCategory="Barchasi",currentUser=null,isAdmin=false,profile=null,stopProducts=null,stopOrders=null,stopCustomers=null,stopVisits=null,stopProductViews=null,visitEvents=[],productViewEvents=[],customerTotal=0;
 const $=id=>document.getElementById(id);
 function money(n){return Number(n||0).toLocaleString("uz-UZ")+" so‘m"}
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -99,7 +100,7 @@ function renderProducts(){
  $("featured").innerHTML=products.filter(p=>p.featured).map(productCard).join("")||"<p class='small'>Admin tanlagan mahsulotlar bu yerda ko‘rinadi.</p>";
 }
 function productCard(p){return `<div class="product">${p.photo?`<img src="${p.photo}" alt="${safe(p.name)}" onclick="openZoom('${safe(p.id)}')">`:`<div class="noimage">📦</div>`}<h3>${safe(p.name)}</h3><div class="small">${safe(p.category)}</div><div class="price">${money(p.price)}</div><button onclick="openProduct('${safe(p.id)}')">Batafsil</button><button class="secondary" onclick="addCart('${safe(p.id)}')">Savatga qo‘shish</button></div>`}
-function openProduct(id){let p=products.find(x=>x.id===id);if(!p)return;$("productDetails").innerHTML=`${p.photo?`<img src="${p.photo}" onclick="openZoom('${safe(p.id)}')">`:""}<h2>${safe(p.name)}</h2><div class="price">${money(p.price)}</div><h3>Mahsulot tavsifi</h3><p class="description">${safe(p.description||"Tavsif kiritilmagan")}</p><button style="width:100%" onclick="addCart('${safe(p.id)}');closeProduct()">Savatga qo‘shish</button>`;$("productModal").style.display="block"}
+function openProduct(id){let p=products.find(x=>x.id===id);if(!p)return;trackProductView(p);$("productDetails").innerHTML=`${p.photo?`<img src="${p.photo}" onclick="openZoom('${safe(p.id)}')">`:""}<h2>${safe(p.name)}</h2><div class="price">${money(p.price)}</div><h3>Mahsulot tavsifi</h3><p class="description">${safe(p.description||"Tavsif kiritilmagan")}</p><button style="width:100%" onclick="addCart('${safe(p.id)}');closeProduct()">Savatga qo‘shish</button>`;$("productModal").style.display="block"}
 function closeProduct(){$("productModal").style.display="none"}
 function openZoom(id){let p=products.find(x=>x.id===id);if(p?.photo){$("zoomPhoto").src=p.photo;$("zoomModal").style.display="flex"}}
 function closeZoom(){$("zoomModal").style.display="none";$("zoomPhoto").src=""}
@@ -185,15 +186,60 @@ function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;productF
 async function toggleFeatured(id){let p=products.find(x=>x.id===id);if(!p)return;try{await setDoc(doc(db,"products",id),{featured:!p.featured},{merge:true})}catch(e){alert("Xato: "+e.code+" — "+e.message)}}
 async function delProduct(id){if(!confirm("Mahsulotni o‘chirasizmi?"))return;try{await deleteDoc(doc(db,"products",id))}catch(e){alert("O‘chirishda xato: "+e.code+" — "+e.message)}}
 function addCategory(){let c=$("newCategory").value.trim();if(!c)return;if(categories.includes(c))return alert("Bu kategoriya bor");categories.push(c);$("newCategory").value="";renderCategories();productForm();alert("Kategoriya qo‘shildi. Hozircha shu brauzer sessiyasida saqlanadi.")}
-async function loadCustomers(){
- try{let s=await getDocs(collection(db,"customers"));$("customers").innerHTML=s.docs.map(d=>{let x=d.data();return `<div class="item"><b>${safe(x.name)}</b><br>${safe(x.phone)}<br>${safe(x.address)}</div>`}).join("")||"Mijozlar yo‘q";$("stats").textContent="Ro‘yxatdan o‘tgan mijozlar: "+s.size+" (tashrif statistikasi emas)."}
- catch(e){$("customers").textContent="Mijozlarni yuklashda xato: "+e.code+" — "+e.message}
+function loadCustomers(){
+ if(stopCustomers)stopCustomers();
+ stopCustomers=onSnapshot(collection(db,"customers"),s=>{
+  customerTotal=s.size;$("customerCount").textContent=String(s.size);
+  $("customers").innerHTML=s.docs.map(d=>{let x=d.data();return `<div class="item"><b>${safe(x.name)}</b><br>${safe(x.phone)}<br>${safe(x.address)}</div>`}).join("")||"Mijozlar yo‘q";
+  $("stats").textContent="Ro‘yxatdan o‘tgan mijozlarning umumiy soni: "+s.size;
+ },e=>{$("customers").textContent="Mijozlarni yuklashda xato: "+e.code+" — "+e.message});
+}
+function tashkentDateKey(date=new Date()){
+ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+}
+function getSessionId(){
+ try{let id=sessionStorage.getItem("tb_visit_session");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));sessionStorage.setItem("tb_visit_session",id)}return id}
+ catch(e){return "session-"+String(Date.now())}
+}
+let activeSessionId=getSessionId(),trackedVisitUid="";
+async function trackVisit(user){
+ if(!user||user.isAnonymous===false&&isAdmin)return;
+ if(trackedVisitUid===user.uid)return;
+ trackedVisitUid=user.uid;
+ try{
+  let key="tb_visit_recorded_"+user.uid;
+  if(sessionStorage.getItem(key)==="1")return;
+  await addDoc(collection(db,"analyticsVisits"),{uid:user.uid,sessionId:activeSessionId,dateKey:tashkentDateKey(),createdAt:serverTimestamp()});
+  sessionStorage.setItem(key,"1");
+ }catch(e){console.warn("Tashrif statistikasi yozilmadi:",e.code,e.message)}
+}
+async function trackProductView(product){
+ if(!currentUser||isAdmin)return;
+ try{await addDoc(collection(db,"analyticsProductViews"),{uid:currentUser.uid,sessionId:activeSessionId,productId:product.id,productName:product.name||"Nomsiz mahsulot",dateKey:tashkentDateKey(),createdAt:serverTimestamp()})}
+ catch(e){console.warn("Mahsulot ko‘rish statistikasi yozilmadi:",e.code,e.message)}
+}
+function eventMillis(x){return x.createdAt?.toMillis?.()||(x.createdAt?.seconds?x.createdAt.seconds*1000:0)}
+function startAnalyticsListeners(){
+ if(!isAdmin)return;
+ if(!stopVisits)stopVisits=onSnapshot(collection(db,"analyticsVisits"),snap=>{visitEvents=snap.docs.map(d=>d.data());renderAnalytics()},e=>{$("analyticsStats").textContent="Tashrif statistikasini o‘qishda xato: "+e.code+" — "+e.message});
+ if(!stopProductViews)stopProductViews=onSnapshot(collection(db,"analyticsProductViews"),snap=>{productViewEvents=snap.docs.map(d=>d.data());renderAnalytics()},e=>{$("productViewStats").textContent="Mahsulot statistikasini o‘qishda xato: "+e.code+" — "+e.message});
+}
+function renderAnalytics(){
+ const now=Date.now(),today=tashkentDateKey(),cutoff=now-30*24*60*60*1000;
+ const visitsToday=visitEvents.filter(x=>x.dateKey===today),visits30=visitEvents.filter(x=>eventMillis(x)>=cutoff);
+ const viewsToday=productViewEvents.filter(x=>x.dateKey===today),views30=productViewEvents.filter(x=>eventMillis(x)>=cutoff);
+ const uniq=a=>new Set(a.map(x=>x.uid).filter(Boolean)).size;
+ $("analyticsStats").innerHTML=`<div class="item"><h3>Bugun</h3>Ilovaga kirgan noyob tashrifchilar: <b>${uniq(visitsToday)} ta</b><br>Jami kirishlar: <b>${visitsToday.length} marta</b><br>Mahsulot ko‘rgan noyob tashrifchilar: <b>${uniq(viewsToday)} ta</b><br>Mahsulot ko‘rishlar: <b>${viewsToday.length} marta</b></div><div class="item"><h3>Oxirgi 30 kun</h3>Ilovaga kirgan noyob tashrifchilar: <b>${uniq(visits30)} ta</b><br>Jami kirishlar: <b>${visits30.length} marta</b><br>Mahsulot ko‘rgan noyob tashrifchilar: <b>${uniq(views30)} ta</b><br>Mahsulot ko‘rishlar: <b>${views30.length} marta</b></div>`;
+ const grouped={};for(const v of views30){let id=v.productId||"unknown";if(!grouped[id])grouped[id]={name:v.productName||"Nomsiz mahsulot",count:0,users:new Set()};grouped[id].count++;if(v.uid)grouped[id].users.add(v.uid)}
+ const rows=Object.values(grouped).sort((a,b)=>b.count-a.count);
+ $("productViewStats").innerHTML=rows.map((x,i)=>`<div class="item"><b>${i+1}. ${safe(x.name)}</b><br>Ko‘rilgan: <b>${x.count} marta</b> · Ko‘rgan noyob tashrifchilar: <b>${x.users.size} ta</b></div>`).join("")||"Oxirgi 30 kunda mahsulotlar hali ko‘rilmagan.";
 }
 renderCategories();productForm();renderCart();startProductsListener();
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
  if(!user){try{await signInAnonymously(auth)}catch(e){console.error("Anonymous auth xatosi:",e.code,e.message)}return}
  if(!user.isAnonymous){try{let a=await getDoc(doc(db,"admins",user.uid));isAdmin=a.exists()&&a.data().role==="admin";if(isAdmin){startOrdersListener();loadCustomers()}}catch(e){console.error("Admin tekshirish xatosi:",e.code,e.message)}}
+ if(!isAdmin)trackVisit(user);
  try{
   if(user.isAnonymous){const s=await getDoc(doc(db,"customers",user.uid));if(s.exists()){profile=s.data();fillOrderProfile()}else if(!isAdmin){showOnly("register")}}
   else{const s=await getDoc(doc(db,"customers",user.uid));if(s.exists()){profile=s.data();fillOrderProfile()}}
