@@ -160,11 +160,32 @@ function startOrdersListener(){
 async function acceptOrder(id){try{await setDoc(doc(db,"orders",id),{status:"accepted"},{merge:true})}catch(e){alert("Holatni o‘zgartirib bo‘lmadi: "+e.code+" — "+e.message)}}
 async function deleteOrder(id){if(!confirm("Buyurtmani o‘chirasizmi?"))return;try{await deleteDoc(doc(db,"orders",id))}catch(e){alert("O‘chirishda xato: "+e.code+" — "+e.message)}}
 function productForm(p=null){
- $("productForm").innerHTML=`<label>Mahsulot nomi / modeli</label><input id="name" value="${safe(p?.name||"")}" placeholder="Masalan Premier 211 inox"><label>Narxi (so‘m)</label><input id="price" type="number" min="1" value="${p?.price||""}"><label>Kategoriya</label><select id="category">${categories.map(c=>`<option ${p?.category===c?"selected":""} value="${safe(c)}">${safe(c)}</option>`).join("")}</select><label>Tavsif</label><textarea id="description" rows="4">${safe(p?.description||"")}</textarea><label>Mahsulot rasmi ${p?.photo?"(yangi rasm tanlamasangiz eski rasm qoladi)":""}</label><input id="photo" type="file" accept="image/*"><input id="editingId" type="hidden" value="${p?.id||""}">`;
+ $("productForm").innerHTML=`<label>Mahsulot nomi / modeli</label><input id="name" value="${safe(p?.name||"")}" placeholder="Masalan Premier 211 inox"><label>Narxi (so‘m)</label><input id="price" type="number" min="1" value="${p?.price||""}"><label>Kategoriya</label><select id="category">${categories.map(c=>`<option ${p?.category===c?"selected":""} value="${safe(c)}">${safe(c)}</option>`).join("")}</select><label>Tavsif</label><textarea id="description" rows="5">${safe(p?.description||"")}</textarea><button type="button" class="secondary" id="aiDescriptionButton" onclick="generateAIDescription()">✨ AI + Google tavsif yaratish</button><div id="aiDescriptionStatus" class="small" style="margin:8px 0;white-space:pre-wrap"></div><div id="aiDescriptionSources" class="small" style="margin:8px 0;overflow-wrap:anywhere"></div><label>Mahsulot rasmi ${p?.photo?"(yangi rasm tanlamasangiz eski rasm qoladi)":""}</label><input id="photo" type="file" accept="image/*"><input id="editingId" type="hidden" value="${p?.id||""}">`;
  $("addButton").textContent=p?"O‘zgarishlarni saqlash":"Mahsulotni saqlash"
 }
 function resetProductForm(){productForm();$("addButton").textContent="Mahsulotni saqlash"}
 function compressImage(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onerror=()=>reject(Error("Rasm o‘qilmadi"));r.onload=e=>{let img=new Image();img.onerror=()=>reject(Error("Rasm ochilmadi"));img.onload=()=>{let scale=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.max(1,img.width*scale);c.height=Math.max(1,img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);let q=.65,d=c.toDataURL("image/jpeg",q);while(d.length>650000&&q>.3){q-=.08;d=c.toDataURL("image/jpeg",q)}if(d.length>650000)reject(Error("Rasm juda katta"));else resolve(d)};img.src=e.target.result};r.readAsDataURL(file)})}
+
+const AI_DESCRIPTION_ENDPOINT="https://asia-south1-texnobaza-online.cloudfunctions.net/generateProductDescription";
+async function generateAIDescription(){
+ if(!isAdmin||!auth.currentUser)return alert("AI tavsif yaratish uchun admin sifatida kiring.");
+ const model=$("name").value.trim();if(!model)return alert("Avval mahsulot nomi yoki modelini kiriting.");
+ const btn=$("aiDescriptionButton"),status=$("aiDescriptionStatus"),sources=$("aiDescriptionSources");
+ btn.disabled=true;status.textContent="Google’dan model ma’lumotlari qidirilmoqda, Gemini tavsif tayyorlamoqda…";sources.innerHTML="";
+ try{
+  const token=await auth.currentUser.getIdToken(true);
+  const response=await fetch(AI_DESCRIPTION_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({model,category:$("category").value})});
+  let data={};try{data=await response.json()}catch(e){}
+  if(!response.ok)throw Error(data.error||("Server xatosi: "+response.status));
+  if(!data.description)throw Error("AI tavsif qaytarmadi.");
+  $("description").value=data.description;
+  status.textContent="Tavsif tayyor! Tekshirib, kerak bo‘lsa tahrirlang. Mahsulotni saqlash tugmasini bosmaguningizcha katalogga yozilmaydi.";
+  const links=Array.isArray(data.sources)?data.sources:[];
+  sources.innerHTML=links.length?"<b>Manbalar:</b><ul>"+links.map(x=>`<li><a href="${safe(x.url)}" target="_blank" rel="noopener noreferrer">${safe(x.title||x.url)}</a></li>`).join("")+"</ul>":"Google manba havolalari qaytmadi; tavsifni qo‘lda tekshiring.";
+ }catch(e){console.error(e);status.textContent="AI tavsif yaratishda xato: "+e.message+". Firebase Functions va API sozlamalarini tekshiring.";alert(status.textContent)}
+ finally{btn.disabled=false}
+}
+
 async function add(){
  if(!isAdmin)return alert("Admin sifatida kiring");
  let name=$("name").value.trim(),price=Number($("price").value),category=$("category").value,description=$("description").value.trim(),file=$("photo").files[0],id=$("editingId").value;
